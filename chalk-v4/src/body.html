@@ -1,0 +1,170 @@
+<body data-view="home">
+<header class="topbar">
+  <button class="brand" id="brandBtn" title="Home"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c2.5-6 4.5-6 6-1.5S14 19 16.5 12 20 6 20 6"/></svg></span><span>Chalk</span></button>
+  <div class="lesson-title" id="lessonTitle"></div>
+  <div class="spacer"></div>
+  <div class="status" id="status" data-mode="idle" role="status" aria-live="polite"><span class="dot"></span><span id="statusText"></span></div>
+  <button class="level-chip" id="levelChip" title="Explanation depth"><span class="lv-bars" id="lvBars" data-n="2"><i></i><i></i><i></i></span><span id="levelChipText">Student</span></button>
+  <div class="menu" id="levelMenu" role="menu"></div>
+  <button class="icon-btn" id="notesBtn" title="Notes" data-icon="book"><span class="badge" id="dueBadge" hidden></span></button>
+  <button class="icon-btn" id="themeBtn" title="Light / dark theme"></button>
+  <button class="icon-btn" id="settingsBtn" title="Settings" data-icon="settings"></button>
+  <button class="end-btn" id="endBtn" title="End class (Esc twice)" data-icon="x" data-size="14"><span>End</span></button>
+</header>
+
+<main>
+  <section id="home" class="view">
+    <div class="hero">
+      <div class="eyebrow"><span class="dot"></span>Free · runs on open models · voice + whiteboard</div>
+      <h1>What do you want to <span class="hand">understand</span> today?</h1>
+      <p class="sub">Chalk plans a lesson, draws the real thing on a whiteboard — networks, trees, graphs, plots, sketches — and talks you through it. Interrupt any time.</p>
+      <div class="composer" id="composer">
+        <textarea id="topic" rows="2" placeholder="e.g. How backpropagation works"></textarea>
+        <div class="row">
+          <div class="seg" id="levelSeg" role="radiogroup" aria-label="Depth"></div>
+          <div class="level-desc" id="levelDesc"></div>
+          <button class="btn-primary" id="startBtn">Start class <span class="kbd">↵</span></button>
+        </div>
+        <div class="exam-bar" id="examBar">
+          <div class="seg style-seg" id="styleSeg" role="radiogroup" aria-label="Lesson style">
+            <button data-v="learn" role="radio">Learn</button><button data-v="exam" role="radio">Exam answer</button><button data-v="revision" role="radio">Last-night revision</button>
+          </div>
+          <select id="examMarks" title="Marks for the exam answer"><option value="2">2 marks</option><option value="5" selected>5 marks</option><option value="10">10 marks</option></select>
+          <select id="examBoard" title="Board or exam"><option value="">Any syllabus</option><option>CBSE</option><option value="State Board / Intermediate">State Board / Intermediate</option><option>JEE</option><option>NEET</option><option>EAMCET</option><option>GATE</option><option value="University / B.Tech">University / B.Tech</option><option>Other</option></select>
+          <input id="examClass" placeholder="Class / sem (e.g. 12, Inter 2nd yr, Sem 3)" />
+          <input id="examChapter" placeholder="Chapter (e.g. Ray Optics)" />
+          <select id="langSel" title="Narration language"><option value="en">English</option><option value="te">తెలుగు Telugu</option><option value="hi">हिन्दी Hindi</option><option value="ta">தமிழ் Tamil</option><option value="kn">ಕನ್ನಡ Kannada</option><option value="te-en">Telugu + English mix</option><option value="hi-en">Hindi + English mix</option></select>
+          <button class="btn snap-btn" id="snapBtn" title="Photo of notes, a textbook page or a question" data-icon="file" data-size="15">Snap notes</button>
+          <input type="file" id="snapFile" accept="image/*" capture="environment" hidden />
+          <button class="btn" id="importBtn" title="Replay a saved .chalk.json lesson, no API needed" data-icon="download" data-size="15">Open lesson</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden />
+        </div>
+        <div class="snap-chip" id="snapChip" hidden><img id="snapThumb" alt="Snapped page" /><span id="snapInfo">Photo attached</span><button id="snapClear" title="Remove photo">✕</button></div>
+      </div>
+      <section class="revise" id="revise" hidden></section>
+      <div class="demos"><div class="label" id="demoLabel">Try an example lesson</div><div class="demo-grid" id="demoCards"></div></div>
+      <div class="examples">
+        <div class="label">Try one</div>
+        <div class="chips" id="examples"></div>
+      </div>
+      <details class="material" id="materialBox">
+        <summary data-icon="file" data-size="15">Teach from my own material (optional)</summary>
+        <textarea id="material" placeholder="Paste lecture notes, a chapter or an article. The lesson will follow it."></textarea>
+      </details>
+      <div class="home-foot">
+        <span id="providerLine"></span>
+        <button id="providerChange">Change</button>
+        <button class="due-link" id="dueLink"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="class" class="view">
+    <div class="boardCard" id="boardCard">
+      <div class="progress"><i id="progress"></i></div>
+      <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet" role="img" aria-label="Whiteboard canvas — drag to pan, Ctrl+scroll to zoom"></svg>
+      <div id="overlays" aria-hidden="false"></div>
+      <aside class="roadmap" id="roadmap" aria-label="Knowledge roadmap"></aside>
+      <div class="board-tools" role="toolbar" aria-label="Board tools">
+        <button class="tool" id="handBtn" title="Ask a question (H)" data-icon="hand"><span>Ask</span></button>
+        <button class="tool" id="simplerBtn" title="Explain more simply (S)" data-icon="zoomout"><span>Simpler</span></button>
+        <button class="tool" id="deeperBtn" title="Go deeper (D)" data-icon="zoomin"><span>Deeper</span></button>
+        <button class="tool" id="nextBtn" title="Skip to the next section (N)" data-icon="skip"><span>Skip</span></button>
+        <button class="tool" id="redrawBtn" title="Redraw the figure (R)" data-icon="refresh"><span>Redraw</span></button>
+        <button class="tool" id="clearBtn" title="Fresh column (B)" data-icon="eraser"><span>New column</span></button>
+        <i class="tsep"></i>
+        <button class="tool sq" id="zoomOut" title="Zoom out (−)" data-icon="minus"></button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button class="tool sq" id="zoomIn" title="Zoom in (+)" data-icon="plus"></button>
+        <button class="tool sq" id="fitBtn" title="See the whole board (F)" data-icon="fit"></button>
+        <button class="tool sq" id="pngBtn" title="Download board as PNG" data-icon="download"></button>
+        <button class="tool sq" id="svgBtn" title="Download board as SVG" data-icon="file"></button>
+      </div>
+      <button class="follow" id="followBtn" title="Re-centre on the tutor (F)" data-icon="target"><span>Follow tutor</span></button>
+    </div>
+    <div class="panel quiz" id="quiz" hidden></div>
+    <div class="panel donecard" id="doneCard" hidden></div>
+  </section>
+</main>
+
+<nav class="dock" id="dock" aria-label="Class controls">
+  <div class="avatar" id="avatar" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="19" fill="#ffe2c6"/><path d="M8 17c1-8 7-12 13-12s11 5 11 12c-3-3-7-4-12-4S10 14 8 17z" fill="#5b3a29"/><circle cx="15" cy="21" r="1.8" fill="#2a1d16"/><circle cx="25" cy="21" r="1.8" fill="#2a1d16"/><path d="M15 27c3 2.5 7 2.5 10 0" stroke="#c2563f" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><i class="talk"></i></div>
+  <button class="round" id="ccBtn" title="Captions on/off (C)" data-icon="cc"></button>
+  <button class="round" id="pauseBtn" title="Pause / resume (Space)" data-icon="pause"><span id="pauseLabel" class="sr">Pause</span></button>
+  <button class="round" id="replayBtn" title="Replay this step (P)" data-icon="replay"></button>
+  <button class="round" id="muteBtn" title="Voice on/off (M)" data-icon="volume"></button>
+  <div class="subs" id="subs" aria-live="polite"></div>
+  <button class="round" id="penBtn" title="Pen: draw on the board (E)" data-icon="pencil"></button>
+  <div class="askbar" id="ask">
+    <input id="askInput" placeholder="Type your question or response" autocomplete="off" aria-label="Ask a question or answer" />
+    <button class="send" id="askSend" title="Send (Enter)" data-icon="arrowup"></button>
+    <button class="icon-btn" id="askCancel" title="Cancel (Esc)" data-icon="x" hidden></button>
+  </div>
+  <button class="mic" id="micBtn" title="Speak (V)" data-icon="mic"></button>
+</nav>
+
+<div class="toasts" id="toasts"></div>
+<div class="scrim" id="scrim"></div>
+
+<aside class="drawer" id="drawer" aria-label="Notes">
+  <header>
+    <h2>Notes<span class="sub" id="notesSub"></span></h2>
+    <button class="btn" id="exportBtn" data-icon="download" data-size="15" title="Illustrated notes as HTML">Export</button>
+    <button class="btn" id="exportMdBtn" title="Notes as Markdown">.md</button>
+    <button class="icon-btn" id="drawerClose" title="Close (Esc)" data-icon="x"></button>
+  </header>
+  <div class="notes" id="notes"></div>
+</aside>
+
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <button class="icon-btn close" id="settingsClose" title="Close (Esc)" data-icon="x"></button>
+  <h2 id="setTitle">Settings</h2>
+  <p class="lead" id="setLead">Chalk runs on free, open models. Keys stay in this browser only.</p>
+  <div class="presets" id="presetGrid"></div>
+  <select id="preset" hidden>
+    <option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="nvidia">NVIDIA NIM</option>
+    <option value="ollama">Ollama</option><option value="custom">Custom</option>
+  </select>
+  <div class="help" id="presetHelp"></div>
+  <div class="field"><label for="apiKey">API key</label><input id="apiKey" type="password" placeholder="Paste your key" autocomplete="off" /></div>
+  <div class="row2">
+    <div class="field"><label for="model">Model</label><input id="model" list="modelList" /><datalist id="modelList"></datalist></div>
+    <div class="field"><label for="baseUrl">Base URL</label><input id="baseUrl" /></div>
+  </div>
+  <div class="field"><label for="figModel">Figure model <span class="opt">(optional — a bigger free model draws better figures; blank = same model)</span></label><input id="figModel" placeholder="same as Model" /></div>
+  <div class="row2">
+    <div class="field"><label for="imageSource">Pictures</label><select id="imageSource"><option value="auto">Auto (Wikimedia, then AI)</option><option value="wikimedia">Wikimedia only</option><option value="ai">AI generate</option><option value="off">Off — draw only</option></select></div>
+    <div class="field"><label for="checkMode">Checkpoints</label><select id="checkMode"><option value="socratic">Socratic (mastery)</option><option value="quick">Quick question</option><option value="off">Off</option></select></div>
+  </div>
+  <details class="adv"><summary>Gemini images · ComfyUI · 3D</summary>
+    <div class="row2">
+      <div class="field"><label for="geminiKey">Gemini key <span class="opt">(optional)</span></label><input id="geminiKey" type="password" placeholder="AIza…" autocomplete="off" /></div>
+      <div class="field"><label for="geminiModel">Gemini image model</label><input id="geminiModel" placeholder="gemini-2.5-flash-image" /></div>
+    </div>
+    <div class="field check"><label><input type="checkbox" id="comfyOn" /> Use my local ComfyUI for pictures <span class="opt">(start it with <code>--enable-cors-header</code>)</span></label></div>
+    <div class="row2">
+      <div class="field"><label for="comfyUrl">ComfyUI URL</label><input id="comfyUrl" placeholder="http://127.0.0.1:8188" /></div>
+      <div class="field"><label for="comfyCkpt">Checkpoint</label><input id="comfyCkpt" placeholder="v1-5-pruned-emaonly.safetensors" /></div>
+    </div>
+    <div class="field"><label for="comfy3d">Image→3D workflow JSON <span class="opt">(optional, API format; use %PROMPT% / %IMAGE%; must save a .glb)</span></label><textarea id="comfy3d" rows="3" placeholder='{"1":{"class_type":"…"}}'></textarea></div>
+    <div class="field check"><label><input type="checkbox" id="use3d" checked /> Allow 3D scenes (loads three.js from unpkg when needed)</label></div>
+  </details>
+  <div class="row2">
+    <div class="field"><label for="voice">Voice</label><select id="voice"></select></div>
+    <div class="field"><label for="rate">Speaking speed <span class="opt" id="rateVal">1.0×</span></label><input id="rate" type="range" min="0.7" max="1.4" step="0.05" value="1" /></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="lang">Narration language</label><select id="lang"><option value="en">English</option><option value="te">Telugu</option><option value="hi">Hindi</option><option value="ta">Tamil</option><option value="kn">Kannada</option><option value="te-en">Telugu + English mix</option><option value="hi-en">Hindi + English mix</option></select></div>
+    <div class="field check" style="align-self:end"><label><input type="checkbox" id="bilingual" /> Bilingual board labels</label> <button class="btn" id="voiceTest" type="button">Test voice</button></div>
+  </div>
+  <details class="adv"><summary>My learning memory</summary>
+    <p class="help">Chalk remembers topics, mastery and past mistakes in this browser only, to plan revision and remind you of old slips.</p>
+    <div class="row2"><div class="field"><label for="examDateSet">Exam date <span class="opt">(prioritises revision)</span></label><input id="examDateSet" type="date" /></div>
+    <div class="field" style="align-self:end"><button class="btn" id="memExport" type="button">Export memory</button> <button class="btn" id="memClear" type="button">Clear memory</button></div></div>
+  </details>
+  <div class="actions">
+    <span class="out" id="testOut"></span>
+    <button class="btn" id="testBtn">Test model</button>
+    <button class="btn-primary" id="saveSettings">Save</button>
+  </div>
+</div>
